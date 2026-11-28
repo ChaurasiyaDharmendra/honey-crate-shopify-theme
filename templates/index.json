@@ -15,14 +15,14 @@
         "text_EiCPtG": {
           "type": "text",
           "settings": {
-            "text": "&nbsp;Choose any 3 jars and we'll pack them in one gift box&nbsp;",
+            "text": "Choose any 3 items and we'll pack them in one gift box",
             "text_style": "body"
           }
         },
         "heading": {
           "type": "heading",
           "settings": {
-            "heading": "&nbsp;Honey, picked by you&nbsp;",
+            "heading": "Honey, picked by you.",
             "heading_size": "h0"
           }
         },
@@ -30,7 +30,7 @@
           "type": "buttons",
           "settings": {
             "button_label_1": "Build your box",
-            "button_link_1": "shopify://collections/all",
+            "button_link_1": "shopify://pages/build-your-box",
             "button_style_secondary_1": true,
             "button_label_2": "",
             "button_link_2": "",
@@ -60,9 +60,9 @@
     "featured_collection": {
       "type": "featured-collection",
       "settings": {
-        "collection": "all",
+        "collection": "box-items",
         "products_to_show": 8,
-        "title": "Featured products",
+        "title": "Our honey",
         "heading_size": "h2",
         "description": "",
         "show_description": false,
