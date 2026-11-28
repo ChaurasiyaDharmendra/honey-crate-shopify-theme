@@ -1,0 +1,97 @@
+{%- assign box_collection = collections['box-items'] -%}
+<div class="build-box page-width" id="build-box">
+  <h1 class="build-box__title">{{ section.settings.heading }}</h1>
+  <p class="build-box__sub">{{ section.settings.subtext }}</p>
+
+  <div class="build-box__grid">
+    {%- for product in box_collection.products -%}
+      {%- assign variant = product.selected_or_first_available_variant -%}
+      <button type="button" class="build-box__item" data-variant-id="{{ variant.id }}" {% unless variant.available %}disabled{% endunless %}>
+        {% if product.featured_image %}
+          <img src="{{ product.featured_image | image_url: width: 400 }}" alt="{{ product.featured_image.alt | escape }}" loading="lazy" width="400" height="400">
+        {% endif %}
+        <span class="build-box__name">{{ product.title }}</span>
+        <span class="build-box__price">{{ product.price | money }}</span>
+      </button>
+    {%- endfor -%}
+  </div>
+
+  <div class="build-box__bar">
+    <p><span id="build-box-count">0</span> of 3 chosen</p>
+    <button type="button" class="button" id="build-box-add" disabled>Add box to cart</button>
+  </div>
+  <p id="build-box-msg" role="status"></p>
+</div>
+
+<script>
+  (function () {
+    var MAX = 3;
+    var root = document.getElementById('build-box');
+    var items = root.querySelectorAll('.build-box__item');
+    var countEl = document.getElementById('build-box-count');
+    var addBtn = document.getElementById('build-box-add');
+    var msg = document.getElementById('build-box-msg');
+    var selected = [];
+
+    function render() {
+      countEl.textContent = selected.length;
+      addBtn.disabled = selected.length !== MAX;
+      items.forEach(function (el) {
+        el.classList.toggle('is-selected', selected.indexOf(el.dataset.variantId) > -1);
+      });
+    }
+
+    items.forEach(function (el) {
+      el.addEventListener('click', function () {
+        var id = el.dataset.variantId;
+        var i = selected.indexOf(id);
+        if (i > -1) selected.splice(i, 1);
+        else if (selected.length < MAX) selected.push(id);
+        render();
+      });
+    });
+
+    addBtn.addEventListener('click', function () {
+      addBtn.disabled = true;
+      msg.textContent = 'Adding...';
+      var boxId = 'box-' + Date.now();
+      fetch(window.Shopify.routes.root + 'cart/add.js', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          items: selected.map(function (id) {
+            return { id: Number(id), quantity: 1, properties: { 'Box': 'Build your box', '_box_id': boxId } };
+          })
+        })
+      })
+        .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+        .then(function () { window.location.href = window.Shopify.routes.root + 'cart'; })
+        .catch(function () {
+          msg.textContent = 'Could not add the box. Please try again.';
+          addBtn.disabled = false;
+        });
+    });
+  })();
+</script>
+
+{% stylesheet %}
+  .build-box { padding: 4rem 0; text-align: center; }
+  .build-box__sub { margin-bottom: 2.4rem; }
+  .build-box__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1.6rem; }
+  .build-box__item { cursor: pointer; padding: 1rem; background: transparent; border: 2px solid rgba(0,0,0,.15); border-radius: 8px; text-align: center; font: inherit; color: inherit; }
+  .build-box__item img { width: 100%; height: auto; border-radius: 4px; }
+  .build-box__item.is-selected { border-color: #c98a1b; background: rgba(201,138,27,.12); }
+  .build-box__name { display: block; margin-top: .8rem; font-weight: 600; }
+  .build-box__bar { margin-top: 2.4rem; display: flex; gap: 2rem; justify-content: center; align-items: center; }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Build your box",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Build your box" },
+    { "type": "text", "id": "subtext", "label": "Subtext", "default": "Pick any 3 jars. We'll pack them together." }
+  ],
+  "presets": [{ "name": "Build your box" }]
+}
+{% endschema %}
