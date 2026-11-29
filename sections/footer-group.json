@@ -13,6 +13,18 @@
   "sections": {
     "footer": {
       "type": "footer",
+      "blocks": {
+        "text_pXfxA8": {
+          "type": "text",
+          "settings": {
+            "heading": "&nbsp;Honey Crate&nbsp;",
+            "subtext": "<p>Raw, unfiltered honey, packed in boxes you build<br/><br/></p>"
+          }
+        }
+      },
+      "block_order": [
+        "text_pXfxA8"
+      ],
       "settings": {
         "color_scheme": "scheme-1",
         "newsletter_enable": true,
